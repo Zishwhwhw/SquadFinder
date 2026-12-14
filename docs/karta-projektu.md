@@ -38,7 +38,9 @@ Wagi startowe: `w1 = 0,5`, `w2 = 0,3`, `w3 = 0,2`. Wynik prezentowany jako proce
 | `applications` | id, slot_id, user_id, status (PENDING / ACCEPTED / REJECTED), message |
 | `messages` | id, project_id, sender_id, text, created_at |
 
-## Podział ról
+## Obszary pracy
+
+Wszyscy członkowie zespołu pracują jako Fullstack i biorą zadania z każdego obszaru.
 
 | Rola | Zakres | Technologie |
 |---|---|---|

@@ -20,6 +20,11 @@ SCRUM-12 Dodaj endpoint logowania JWT
 3. Testy przechodzą lokalnie.
 4. Po scaleniu zadanie w Jirze przechodzi do statusu **Zrobione**.
 
+## Branie zadań
+
+Każdy może wziąć dowolne zadanie z bieżącego sprintu: przypisz je sobie w Jirze i przesuń do **W toku**.
+Nie bierz więcej niż dwóch zadań naraz.
+
 ## Przepływ w Jirze
 
 `Do zrobienia` → `W toku` → `Code review` → `Zrobione`
