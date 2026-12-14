@@ -14,14 +14,17 @@ WebSockets oraz powiadomienia Telegram.
 
 ## Zespół
 
-| Osoba | Rola |
-|---|---|
-| Andrii Drymchenko | do ustalenia |
-| Volodymyr Baranovskyi | do ustalenia |
-| Denys Iliashov | do ustalenia |
-| Yaroslav Zarichnyi | do ustalenia |
+| Osoba | GitHub | Rola |
+|---|---|---|
+| Andrii Drymchenko | [@Zishwhwhw](https://github.com/Zishwhwhw) | Fullstack |
+| Volodymyr Baranovskyi | [@VolodymyrBaranovskyi](https://github.com/VolodymyrBaranovskyi) | Fullstack |
+| Denys Iliashov | [@hzBilyash](https://github.com/hzBilyash) | Fullstack |
+| Yaroslav Zarichnyi | [@ZarichniyYaroslav](https://github.com/ZarichniyYaroslav) | Fullstack |
 
-Role w projekcie: Backend Core & Auth · Matching Engine & Real-time / Bot · Frontend (UI/UX) · QA / DevOps.
+Wszyscy członkowie zespołu pracują jako Fullstack: każdy może wziąć dowolne zadanie z bieżącego sprintu.
+Zadanie bierze się, przypisując je sobie w Jirze i przesuwając do statusu **W toku**.
+
+Obszary pracy: Backend Core & Auth · Matching Engine & Real-time / Bot · Frontend (UI/UX) · QA / DevOps.
 
 ## Stos technologiczny (propozycja)
 
