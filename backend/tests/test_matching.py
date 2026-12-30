@@ -1,4 +1,5 @@
 import pytest
+
 from app.matching import compatibility
 
 
