@@ -79,6 +79,24 @@ export function Profile({ me, done }: {me:Me; done:(me:Me)=>void}) {
   const [availability,setAvailability] = useState(me.availability);
   const [skills,setSkills] = useState(me.skills);
   const [tag,setTag] = useState("");
+  const [github,setGithub] = useState(me.github_url);
+  const [hint,setHint] = useState("");
+  async function importLanguages() {
+    const login = github.match(/^https:\/\/github\.com\/([a-zA-Z0-9-]{1,39})\/?$/)?.[1];
+    if(!login){setHint("Wpisz adres profilu GitHub.");return;}
+    setHint("Pobieranie…");
+    try {
+      const list = await api<string[]>("/github/languages?login="+encodeURIComponent(login));
+      setSkills(old=>{
+        const next={...old};
+        for(const name of list) {
+          if(!Object.hasOwn(next,name)&&Object.keys(next).length<24) next[name]=1;
+        }
+        return next;
+      });
+      setHint(list.length?"Sprawdź poziomy zaimportowanych języków przed zapisem.":"Brak języków do dodania.");
+    } catch(e){setHint((e as Error).message);}
+  }
   function addTag() {
     const key = tag.trim().toLowerCase();
     if (!key || Object.keys(skills).length >= 24) return;
@@ -120,7 +138,9 @@ export function Profile({ me, done }: {me:Me; done:(me:Me)=>void}) {
     </div>
     <div><strong>Dostępność w tygodniu</strong><CalendarGrid value={availability} set={setAvailability}/></div>
     <label>O mnie<textarea name="bio" maxLength={500} defaultValue={me.bio}/></label>
-    <label>GitHub<input type="url" name="github_url" placeholder="https://github.com/login" defaultValue={me.github_url}/></label>
+    <label>GitHub<input type="url" name="github_url" placeholder="https://github.com/login" value={github} onChange={e=>setGithub(e.target.value)}/></label>
+    <button type="button" onClick={importLanguages}>Dodaj języki z publicznych repozytoriów</button>
+    {hint&&<p role="status">{hint}</p>}
     <label>Telegram<input name="telegram_handle" placeholder="@login" defaultValue={me.telegram_handle}/></label>
   </SubmitForm>;
 }

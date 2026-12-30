@@ -139,6 +139,12 @@ def profile(user: Current):
     }
 
 
+@router.get("/session")
+def current_session(request: Request, db: DB):
+    user = session_user(db, request.cookies.get(COOKIE))
+    return profile(user) if user else None
+
+
 def sign_in(user: User, response: Response):
     exp = datetime.now(UTC) + timedelta(hours=HOURS)
     token = jwt.encode({"sub": str(user.id), "exp": exp}, SECRET, algorithm="HS256")

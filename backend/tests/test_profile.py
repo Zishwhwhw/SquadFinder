@@ -10,11 +10,13 @@ PROFILE = {
 
 
 def test_session_and_skill_matrix(client):
+    assert client.get("/api/session").json() is None
     assert client.get("/api/me").status_code == 401
     result = client.post("/api/register", json=REG)
     assert result.status_code == 201
     assert "HttpOnly" in result.headers["set-cookie"]
     assert result.json()["email"] == "ola@example.org"
+    assert client.get("/api/session").json() == result.json()
     assert "password" not in result.text
     assert client.post("/api/register", json=REG).status_code == 409
     assert client.put("/api/me", json=PROFILE).json()["skills"] == {"python": 4, "sql": 2}
@@ -37,3 +39,43 @@ def test_session_and_skill_matrix(client):
 
 def test_header(client):
     assert client.post("/api/logout", headers={"X-Squad": "0"}).status_code == 403
+
+
+def test_language_suggestions(client, monkeypatch):
+    import httpx
+
+    async def repos(self, url, params):
+        assert url == "https://api.github.com/users/student/repos"
+        return httpx.Response(
+            200,
+            request=httpx.Request("GET", url),
+            json=[
+                {"language": "Rust", "fork": True},
+                {"language": "SQL"},
+                {"language": "Python"},
+                {"language": "Python"},
+                {"language": None},
+            ],
+        )
+
+    monkeypatch.setattr(httpx.AsyncClient, "get", repos)
+    path = "/api/github/languages"
+    assert client.get(path, params={"login": "student"}).status_code == 401
+    client.post("/api/register", json=REG)
+    assert client.get(path, params={"login": "student"}).json() == ["python", "sql"]
+    assert client.get(path, params={"login": "../student"}).status_code == 422
+
+
+def test_empty_github_and_preserving_skills(client, monkeypatch):
+    import httpx
+
+    async def repos(self, url, params):
+        return httpx.Response(200, request=httpx.Request("GET", url), json=[])
+
+    monkeypatch.setattr(httpx.AsyncClient, "get", repos)
+    client.post("/api/register", json=REG)
+    data = {**PROFILE, "github_url": "https://github.com/student"}
+    before = client.put("/api/me", json=data).json()["skills"]
+    assert client.get("/api/github/languages?login=student").json() == []
+    assert client.post("/api/logout").is_success
+    assert client.post("/api/login", json=REG).json()["skills"] == before

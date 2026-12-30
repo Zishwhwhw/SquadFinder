@@ -3,16 +3,24 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
-from . import auth
+from . import auth, chat, github, projects, telegram
 from .db import DB
 
 app = FastAPI(title="SquadFinder", version="1.0")
 app.include_router(auth.router)
+app.include_router(github.router)
+app.include_router(projects.router)
+app.include_router(chat.router)
+app.include_router(telegram.router)
 
 
 @app.middleware("http")
 async def same_origin(request: Request, call_next):
-    if request.method not in ("GET", "HEAD", "OPTIONS") and request.headers.get("x-squad") != "1":
+    if (
+        request.method not in ("GET", "HEAD", "OPTIONS")
+        and request.url.path != "/api/telegram/webhook"
+        and request.headers.get("x-squad") != "1"
+    ):
         return JSONResponse({"detail": "Brak nagłówka X-Squad"}, status_code=403)
     response = await call_next(request)
     if request.url.path.startswith("/api/"):
@@ -41,6 +49,7 @@ def health(db: DB):
 def mount_ui():
     import os
     from pathlib import Path
+
     from fastapi.staticfiles import StaticFiles
 
     root = Path(os.getenv("UI_DIR", Path(__file__).resolve().parents[2] / "frontend" / "out"))
