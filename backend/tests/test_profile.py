@@ -39,3 +39,28 @@ def test_session_and_skill_matrix(client):
 
 def test_header(client):
     assert client.post("/api/logout", headers={"X-Squad": "0"}).status_code == 403
+
+
+def test_language_suggestions(client, monkeypatch):
+    import httpx
+
+    async def repos(self, url, params):
+        assert url == "https://api.github.com/users/student/repos"
+        return httpx.Response(
+            200,
+            request=httpx.Request("GET", url),
+            json=[
+                {"language": "Rust", "fork": True},
+                {"language": "SQL"},
+                {"language": "Python"},
+                {"language": "Python"},
+                {"language": None},
+            ],
+        )
+
+    monkeypatch.setattr(httpx.AsyncClient, "get", repos)
+    path = "/api/github/languages"
+    assert client.get(path, params={"login": "student"}).status_code == 401
+    client.post("/api/register", json=REG)
+    assert client.get(path, params={"login": "student"}).json() == ["python", "sql"]
+    assert client.get(path, params={"login": "../student"}).status_code == 422

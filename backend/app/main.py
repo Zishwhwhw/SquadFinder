@@ -3,11 +3,12 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
-from . import auth, chat, projects, telegram
+from . import auth, chat, github, projects, telegram
 from .db import DB
 
 app = FastAPI(title="SquadFinder", version="1.0")
 app.include_router(auth.router)
+app.include_router(github.router)
 app.include_router(projects.router)
 app.include_router(chat.router)
 app.include_router(telegram.router)
