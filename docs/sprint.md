@@ -29,3 +29,7 @@ Każdy pakiet obejmuje dwa zadania za 5 i 3 punkty. Podział dotyczy planu weryf
 [Plik CSV](jira.csv) zawiera osiem nowych zadań. Przed importem do projektu SCRUM należy sprawdzić istniejące etykiety i tytuły, żeby uniknąć duplikatów. Ustaw kodowanie UTF-8 i separator przecinkowy. Przyporządkuj pola Summary, Issue Type, Description, Story Points i Labels do ich odpowiedników w projekcie. Wartość Task oznacza zadanie. Jeśli projekt używa pola Story point estimate, do niego przypisz Story Points. Każdy sam podejmuje zadania ze swojego pakietu.
 
 Po weryfikacji należy dodać do zadania warunki testu, oczekiwany i uzyskany wynik oraz odnośnik do PR. Błędy wymagają opisu sposobu odtworzenia. Status Zrobione ustawiamy po akceptacji i scaleniu zmian.
+
+## Publikacja gałęzi
+
+W kopii roboczej z kompletem sześciu gałęzi polecenie `./Publish-GitHub.command --check` wyświetla ich ostatnie commity. Uruchomienie [Publish-GitHub.command](../Publish-GitHub.command) bez argumentów wysyła te gałęzie przez Git do `Zishwhwhw/SquadFinder` z bieżącego konta. Skrypt nie zmienia autorów ani gałęzi `main`. Do publikacji potrzebne są uprawnienia do repozytorium i plików GitHub Actions.
