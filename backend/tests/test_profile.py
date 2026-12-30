@@ -10,11 +10,13 @@ PROFILE = {
 
 
 def test_session_and_skill_matrix(client):
+    assert client.get("/api/session").json() is None
     assert client.get("/api/me").status_code == 401
     result = client.post("/api/register", json=REG)
     assert result.status_code == 201
     assert "HttpOnly" in result.headers["set-cookie"]
     assert result.json()["email"] == "ola@example.org"
+    assert client.get("/api/session").json() == result.json()
     assert "password" not in result.text
     assert client.post("/api/register", json=REG).status_code == 409
     assert client.put("/api/me", json=PROFILE).json()["skills"] == {"python": 4, "sql": 2}
