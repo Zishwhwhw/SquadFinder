@@ -29,6 +29,14 @@ jobs:
           python -m pip install "playwright>=1.50,<2"
           python -m playwright install --with-deps chromium
           python scripts/browser.py
+      - name: SCRUM-11 • siedem tabel i dziewięć relacji po restarcie
+        run: |
+          docker compose exec -T api python tests/check_persistence.py > "$RUNNER_TEMP/before.json"
+          docker compose down
+          docker compose up --wait --wait-timeout 180
+          docker compose exec -T api alembic check
+          docker compose exec -T api python tests/check_persistence.py > "$RUNNER_TEMP/after.json"
+          diff -u "$RUNNER_TEMP/before.json" "$RUNNER_TEMP/after.json"
       - if: failure()
         run: docker compose logs --tail=80
       - if: always()
