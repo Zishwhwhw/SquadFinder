@@ -23,3 +23,10 @@ build/
 .idea/
 .vscode/
 .DS_Store
+
+# Local development
+.local/
+*.tsbuildinfo
+.ruff_cache/
+*.sqlite3
+frontend/out/
