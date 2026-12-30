@@ -64,3 +64,18 @@ def test_language_suggestions(client, monkeypatch):
     client.post("/api/register", json=REG)
     assert client.get(path, params={"login": "student"}).json() == ["python", "sql"]
     assert client.get(path, params={"login": "../student"}).status_code == 422
+
+
+def test_empty_github_and_preserving_skills(client, monkeypatch):
+    import httpx
+
+    async def repos(self, url, params):
+        return httpx.Response(200, request=httpx.Request("GET", url), json=[])
+
+    monkeypatch.setattr(httpx.AsyncClient, "get", repos)
+    client.post("/api/register", json=REG)
+    data = {**PROFILE, "github_url": "https://github.com/student"}
+    before = client.put("/api/me", json=data).json()["skills"]
+    assert client.get("/api/github/languages?login=student").json() == []
+    assert client.post("/api/logout").is_success
+    assert client.post("/api/login", json=REG).json()["skills"] == before

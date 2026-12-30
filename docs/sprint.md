@@ -26,7 +26,7 @@ Każdy pakiet obejmuje dwa zadania za 5 i 3 punkty. Podział dotyczy planu weryf
 | squad-qa-c | Denys Iliashov | Onboarding, urządzenia mobilne i GitHub | 8 | 25% |
 | squad-qa-d | Yaroslav Zarichnyi | Czat i powiadomienia | 8 | 25% |
 
-[Plik CSV](jira.csv) zawiera osiem nowych zadań. Przed importem do projektu SCRUM należy sprawdzić istniejące etykiety i tytuły, żeby uniknąć duplikatów. Ustaw kodowanie UTF-8 i separator przecinkowy. Przyporządkuj pola Summary, Issue Type, Description, Story Points i Labels do ich odpowiedników w projekcie. Wartość Task oznacza zadanie. Jeśli projekt używa pola Story point estimate, do niego przypisz Story Points. Każdy sam podejmuje zadania ze swojego pakietu.
+[Instrukcja uruchomienia testów](start.md). Zadania SCRUM-10–17 są już w Jirze. [Plik CSV](jira.csv) stanowi kopię planu. Nie importuj go drugi raz.
 
 Po weryfikacji należy dodać do zadania warunki testu, oczekiwany i uzyskany wynik oraz odnośnik do PR. Błędy wymagają opisu sposobu odtworzenia. Status Zrobione ustawiamy po akceptacji i scaleniu zmian.
 

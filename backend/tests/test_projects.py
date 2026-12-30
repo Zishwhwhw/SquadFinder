@@ -177,3 +177,60 @@ def test_demo(client):
         "/api/login", json={"email": "demo1@example.org", "password": "SquadDemo!"}
     ).is_success
     assert client.get("/api/board").json()["projects"][-1]["leader"]
+
+
+def test_equal_candidates_use_stable_order(client, accounts):
+    project = client.post("/api/projects", json=PROJECT).json()
+    path = f"/api/slots/{project['slots'][0]['id']}/ranking"
+    jan = accounts("Jan").get("/api/me").json()
+    fields = {key: jan[key] for key in ("field", "year", "skills", "primary_role", "availability")}
+    assert accounts("Ada").put("/api/me", json={**fields, "name": "Ada"}).is_success
+    result = accounts("Ola").get(path).json()
+    assert [row["match"]["percent"] for row in result] == [100, 100]
+    assert [row["candidate"]["name"] for row in result] == ["Jan", "Ada"]
+    assert client.get(path).json() == result
+
+
+def test_history_window(client, accounts):
+    from app.models import Message
+
+    p = client.post("/api/projects", json=PROJECT).json()
+    uid = client.get("/api/me").json()["id"]
+    with SessionLocal() as db:
+        db.add_all(Message(project_id=p["id"], sender_id=uid, text=str(i)) for i in range(103))
+        db.commit()
+    with client.websocket_connect(
+        f"/api/projects/{p['id']}/chat", headers={"origin": "http://testserver"}
+    ) as socket:
+        assert [m["text"] for m in socket.receive_json()] == [str(i) for i in range(3, 103)]
+
+
+def test_telegram_expiry_and_stop(client, accounts, monkeypatch):
+    from app import telegram
+
+    clock = [0]
+    monkeypatch.setattr(telegram, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(telegram, "links", {})
+    monkeypatch.setattr(telegram, "TOKEN", "dummy")
+    monkeypatch.setattr(telegram, "BOT", "dummy")
+    monkeypatch.setattr(telegram, "HOOK", "test-hook")
+    monkeypatch.setattr(telegram, "notify", lambda *_: None)
+
+    def start():
+        return "/start " + client.post("/api/telegram/link").json()["url"].split("=")[-1]
+
+    def receive(text):
+        msg = {"chat": {"type": "private", "id": 111}, "text": text}
+        response = client.post(
+            "/api/telegram/webhook",
+            json={"message": msg},
+            headers={"X-Telegram-Bot-Api-Secret-Token": "test-hook"},
+        )
+        assert response.is_success
+        return client.get("/api/me").json()["telegram_connected"]
+
+    stale = start()
+    clock[0] += 301
+    assert not receive(stale)
+    assert receive(start())
+    assert not receive("/stop")
