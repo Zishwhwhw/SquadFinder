@@ -177,3 +177,24 @@ def test_demo(client):
         "/api/login", json={"email": "demo1@example.org", "password": "SquadDemo!"}
     ).is_success
     assert client.get("/api/board").json()["projects"][-1]["leader"]
+
+
+def test_deadline_and_closing_recruitment(client, accounts):
+    project = client.post("/api/projects", json=PROJECT).json()
+    path = f"/api/projects/{project['id']}"
+    first, second = [f"/api/slots/{slot['id']}/requests" for slot in project["slots"]]
+    pending = accounts("Jan").post(first, json={}).json()["id"]
+    later = str(date.today() + timedelta(days=30))
+    changes = {**PROJECT, "deadline": later, "status": "RECRUITING"}
+    updated = accounts("Ola").put(path, json=changes).json()
+    assert updated["deadline"] == later and updated["recruiting"]
+    assert updated["slots"] == project["slots"]
+    assert client.get("/api/board").json()["requests"][0]["status"] == "PENDING"
+    closed = client.put(path, json={**changes, "status": "IN_PROGRESS"}).json()
+    assert not closed["recruiting"]
+    assert client.post(f"/api/requests/{pending}/decision", json={"accept": True}).status_code == 409
+    assert accounts("Ada").post(second, json={}).status_code == 409
+    board = accounts("Jan").get("/api/board").json()
+    assert board["requests"][0]["status"] == "REJECTED"
+    assert board["projects"][0]["deadline"] == later
+    assert all(slot["member"] is None for slot in board["projects"][0]["slots"])
