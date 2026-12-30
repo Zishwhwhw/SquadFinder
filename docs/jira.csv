@@ -1,0 +1,9 @@
+Summary,Issue Type,Description,Story Points,Labels
+"Sprawdzić tablicę i cykl życia projektu",Task,"Utworzyć projekt z dwiema rolami. Zweryfikować zmianę terminu i zamknięcie rekrutacji. Dodać test regresji edycji i opisać wynik w PR.",5,squad-qa-a
+"Zweryfikować migrację i trwałość danych w PostgreSQL",Task,"Na osobnej bazie zastosować migrację SCRUM-6. Sprawdzić siedem tabel i klucze obce. Uruchomić ponownie usługi z SCRUM-5 i udokumentować wynik.",3,squad-qa-a
+"Sprawdzić równoczesne zgłoszenia i zaproszenia",Task,"Wysłać dwa zgłoszenia na jedno miejsce. Przetestować próbę równoczesnej akceptacji w PostgreSQL i dodać test potwierdzający pojedynczą rezerwację.",5,squad-qa-b
+"Porównać ranking kandydatów z kartą projektu",Task,"Dla trzech macierzy kompetencji policzyć wynik ręcznie. Porównać kolejność z rankingiem SCRUM-8 i dodać przypadek remisu do testów.",3,squad-qa-b
+"Zweryfikować onboarding i widok mobilny",Task,"Na ekranach o szerokości 360 i 1280 px przejść rejestrację oraz zapis profilu SCRUM-9. Dodać test klawiatury i sprawdzić etykiety dostępności.",5,squad-qa-c
+"Sprawdzić import języków GitHub i edycję profilu",Task,"Sprawdzić błędny adres oraz pusty profil. Dodać test zachowania poziomów po imporcie z GitHub i ponownym logowaniu SCRUM-7.",3,squad-qa-c
+"Sprawdzić prywatny czat po ponownym połączeniu",Task,"Użyć dwóch kont zespołu i jednego spoza zespołu. Potwierdzić kontrolę dostępu i zachowanie historii. Dodać test limitu 100 wiadomości.",5,squad-qa-d
+"Sprawdzić powiadomienia i odłączenie bota",Task,"Na testowym bocie sprawdzić parowanie i wygaśnięcie kodu. Zweryfikować zaproszenie oraz odłączenie przez /stop. Załączyć wynik bez danych prywatnych.",3,squad-qa-d
