@@ -1,0 +1,64 @@
+@startuml
+hide circle
+skinparam linetype ortho
+entity users {
+  *id : PK
+  --
+  email : UNIQUE
+  name
+  password_hash
+  field, year, bio
+  github_url, telegram_handle, telegram_chat
+  primary_role, secondary_role
+  availability : JSON
+}
+entity skills {
+  *id : PK
+  --
+  name : UNIQUE
+  category
+}
+entity user_skills {
+  *user_id : PK, FK
+  *skill_id : PK, FK
+  --
+  level : 1..5
+}
+entity projects {
+  *id : PK
+  --
+  owner_id : FK
+  title, description, course_name
+  deadline, status, availability
+}
+entity project_slots {
+  *id : PK
+  --
+  project_id : FK
+  role_name, required_skills
+  assigned_user_id : FK, nullable
+}
+entity applications {
+  *id : PK
+  --
+  slot_id : FK
+  user_id : FK
+  kind, status, message
+}
+entity messages {
+  *id : PK
+  --
+  project_id : FK
+  sender_id : FK
+  text, created_at
+}
+users ||--o{ user_skills
+skills ||--o{ user_skills
+users ||--o{ projects : prowadzi
+projects ||--|{ project_slots
+users |o--o{ project_slots : zajmuje
+project_slots ||--o{ applications
+users ||--o{ applications
+projects ||--o{ messages
+users ||--o{ messages : wysyła
+@enduml
