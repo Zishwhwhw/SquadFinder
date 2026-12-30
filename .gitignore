@@ -30,3 +30,4 @@ build/
 .ruff_cache/
 *.sqlite3
 frontend/out/
+next-env.d.ts

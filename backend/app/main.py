@@ -36,3 +36,16 @@ async def validation_error(request, exc):
 def health(db: DB):
     db.execute(text("SELECT 1"))
     return {"ok": True}
+
+
+def mount_ui():
+    import os
+    from pathlib import Path
+    from fastapi.staticfiles import StaticFiles
+
+    root = Path(os.getenv("UI_DIR", Path(__file__).resolve().parents[2] / "frontend" / "out"))
+    if (root / "index.html").is_file():
+        app.mount("/", StaticFiles(directory=root, html=True), name="frontend")
+
+
+mount_ui()
