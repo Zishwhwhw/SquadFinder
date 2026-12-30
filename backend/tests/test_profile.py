@@ -1,0 +1,39 @@
+REG = {"email": " Ola@example.org ", "name": "Ola Nowak", "password": "testing123"}
+PROFILE = {
+    "name": "Ola Nowak",
+    "year": 3,
+    "field": "Informatyka",
+    "primary_role": "Backend",
+    "skills": {"Python": 4, "SQL": 2},
+    "availability": ["1-2", "3-3"],
+}
+
+
+def test_session_and_skill_matrix(client):
+    assert client.get("/api/me").status_code == 401
+    result = client.post("/api/register", json=REG)
+    assert result.status_code == 201
+    assert "HttpOnly" in result.headers["set-cookie"]
+    assert result.json()["email"] == "ola@example.org"
+    assert "password" not in result.text
+    assert client.post("/api/register", json=REG).status_code == 409
+    assert client.put("/api/me", json=PROFILE).json()["skills"] == {"python": 4, "sql": 2}
+    for change in (
+        {"skills": {"SQL": 6}},
+        {"availability": ["8-3"]},
+        {"secondary_role": "Backend"},
+        {"year": 9},
+        {"github_url": "https://example.org"},
+    ):
+        assert client.put("/api/me", json=PROFILE | change).status_code == 422
+    updated = PROFILE | {"skills": {"Python": 5}}
+    assert client.put("/api/me", json=updated).status_code == 200
+    assert client.post("/api/logout").is_success
+    assert client.get("/api/me").status_code == 401
+    assert client.post("/api/login", json=REG | {"password": "wrongtest"}).status_code == 401
+    assert client.post("/api/login", json=REG).is_success
+    assert client.get("/api/me").json()["skills"] == {"python": 5}
+
+
+def test_header(client):
+    assert client.post("/api/logout", headers={"X-Squad": "0"}).status_code == 403
